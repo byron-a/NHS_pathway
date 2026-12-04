@@ -1,0 +1,7 @@
+Date_parsed,Date,Local health board,Data description_x,Data values_sort_x,Data description_y,Data values_sort_y,Mean days delayed,Actual days in month,Patients entering a delay,Share of admitted patients delayed %
+2026-01-01,January 2026,Betsi Cadwaladr,count of delays,322,count of days delayed,14180,44.037267080745345,31,226.67165021156558,6.954210299641097
+2026-02-01,February 2026,Betsi Cadwaladr,count of delays,348,count of days delayed,13992,40.206896551724135,28,242.34648370497428,8.4738251232009
+2026-03-01,March 2026,Betsi Cadwaladr,count of delays,291,count of days delayed,12771,43.88659793814433,31,205.5525017618041,6.401985004238998
+2026-04-01,April 2026,Betsi Cadwaladr,count of delays,293,count of days delayed,13874,47.351535836177476,30,185.63283840276776,5.729320177243183
+2026-05-01,May 2026,Betsi Cadwaladr,count of delays,308,count of days delayed,12784,41.506493506493506,31,230.03629536921153,7.001158520152441
+2026-06-01,June 2026,Betsi Cadwaladr,count of delays,317,count of days delayed,13085,41.277602523659304,30,230.3912877340466,7.022446090143289

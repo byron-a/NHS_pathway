@@ -58,9 +58,56 @@ def ed_wait_over5hrs(share_4h,share_8h,median_t):
         z = N.inv_cdf(share_4) + frac * (N.inv_cdf(share_8) - N.inv_cdf(share_4))
         within = N.cdf(z)
         return f'{((1-within)*100):.4f}',f'{(within*100):.4f}'
+
+
+#CALCULATING VALUES FOR THE ORANGE CALLS THAT GOT CONVEYED TO THE ED
+# def conveyed_Calls(all999, purple, red, orange):
+#     all999 = int(all999)
+#     purple = int(purple)
+#     red = int(red)
+#     orange = int(orange)
+
+#     conveyed_Orange = all999 - (purple + red + orange)
+#     return conveyed_Orange
     
 
 #CALCULATING NUMBER OF PATIENTS WHO DIED IN THE MAJOR EDs:> Hold for now!!!!
-def dead_patient(att, dead_share_arr):
+def dead_patient(totl_att_m2, totl_adm_pro):
+    # row['Data values_sort_x'],totl_adm_pro['Total died (BCUHB)'],totl_adm_pro['BCUHB total attendance']
+    for idx,row in totl_adm_pro.iterrows():
+        # print(row['Date_parsed'], totl_att_m2['Date_parsed'])
+        if row['Date_parsed'] == totl_att_m2['Date_parsed']:
+            dead = (totl_att_m2['Data values_sort_x'] * row['Total died (BCUHB)']) / row['BCUHB total attendance']
+            break;
 
-    return True
+    return round(dead)
+
+
+Z90 = NormalDist().inv_cdf(0.90)   # 1.2816
+
+def minutes(hms):
+    """'00:07:26' -> 7.433. Zero or '00:00:00' means no data (handling rule 1)."""
+    h, m, s = (int(x) for x in str(hms).split(":"))
+    total = h * 60 + m + s / 60
+    return None if total == 0 else total
+
+def share_over(time, description,series,index):
+    """Percentage of responses longer than t minutes (lognormal rule, R5)."""
+    
+    time = minutes(time)
+    if description.startswith('Median'):
+        t = 8
+        median = time
+        p90 = minutes(series[index+1]) # print('median:>',median)
+    else:
+        t = 20
+        median = minutes(series[index-1])
+        p90 = time # print('90th:>', p90)
+    # print('median outside:>',median)
+    if median is None or p90 is None:
+        return 0
+    mu = log(median); #print('mu:', mu)                 # centre of the log times
+    sigma = (log(p90) - mu) / Z90;# print('sigma:', sigma)    # spread of the log times
+    z = (log(t) - mu) / sigma; #print('z:', z)       # spreads above the median
+    # print('Q:',NormalDist().cdf(z))
+    return 100 * (1 - NormalDist().cdf(z))

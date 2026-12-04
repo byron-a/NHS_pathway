@@ -1,0 +1,25 @@
+Date_parsed,Date,Data values_sort,Data description,Call category,Local health board,Call category_sort,Share over 8&20mins (%)
+2026-01-01,January 2026,00:07:26,Median ambulance response,Purple: Arrest,Betsi Cadwaladr,1,46.21
+2026-01-01,January 2026,00:19:59,90th percentile ambulance response,Purple: Arrest,Betsi Cadwaladr,1,9.98
+2026-01-01,January 2026,00:10:23,Median ambulance response,Red: Emergency,Betsi Cadwaladr,2,63.85
+2026-01-01,January 2026,00:26:39,90th percentile ambulance response,Red: Emergency,Betsi Cadwaladr,2,18.64
+2026-02-01,February 2026,00:06:04,Median ambulance response,Purple: Arrest,Betsi Cadwaladr,1,34.73
+2026-02-01,February 2026,00:14:58,90th percentile ambulance response,Purple: Arrest,Betsi Cadwaladr,1,4.52
+2026-02-01,February 2026,00:09:08,Median ambulance response,Red: Emergency,Betsi Cadwaladr,2,56.53
+2026-02-01,February 2026,00:25:40,90th percentile ambulance response,Red: Emergency,Betsi Cadwaladr,2,16.55
+2026-03-01,March 2026,00:07:13,Median ambulance response,Purple: Arrest,Betsi Cadwaladr,1,44.07
+2026-03-01,March 2026,00:17:30,90th percentile ambulance response,Purple: Arrest,Betsi Cadwaladr,1,7.01
+2026-03-01,March 2026,00:10:05,Median ambulance response,Red: Emergency,Betsi Cadwaladr,2,62.91
+2026-03-01,March 2026,00:24:48,90th percentile ambulance response,Red: Emergency,Betsi Cadwaladr,2,16.47
+2026-04-01,April 2026,00:07:47,Median ambulance response,Purple: Arrest,Betsi Cadwaladr,1,48.55
+2026-04-01,April 2026,00:20:29,90th percentile ambulance response,Purple: Arrest,Betsi Cadwaladr,1,10.57
+2026-04-01,April 2026,00:09:21,Median ambulance response,Red: Emergency,Betsi Cadwaladr,2,58.3
+2026-04-01,April 2026,00:24:16,90th percentile ambulance response,Red: Emergency,Betsi Cadwaladr,2,15.35
+2026-05-01,May 2026,00:07:36,Median ambulance response,Purple: Arrest,Betsi Cadwaladr,1,47.39
+2026-05-01,May 2026,00:20:44,90th percentile ambulance response,Purple: Arrest,Betsi Cadwaladr,1,10.83
+2026-05-01,May 2026,00:09:13,Median ambulance response,Red: Emergency,Betsi Cadwaladr,2,57.25
+2026-05-01,May 2026,00:24:52,90th percentile ambulance response,Red: Emergency,Betsi Cadwaladr,2,15.86
+2026-06-01,June 2026,00:08:53,Median ambulance response,Purple: Arrest,Betsi Cadwaladr,1,56.29
+2026-06-01,June 2026,00:20:45,90th percentile ambulance response,Purple: Arrest,Betsi Cadwaladr,1,11.01
+2026-06-01,June 2026,00:09:58,Median ambulance response,Red: Emergency,Betsi Cadwaladr,2,61.46
+2026-06-01,June 2026,00:26:13,90th percentile ambulance response,Red: Emergency,Betsi Cadwaladr,2,17.8

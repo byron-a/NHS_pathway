@@ -23,8 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
-#Hiddden folders and files
+#Virtual enviroment
 data/.venv
+
+#folders and files not in use
 public
 src
 index.html
