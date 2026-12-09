@@ -31,7 +31,7 @@ gpMerge = pd.merge(clusterPopSingle, fqGPs, on='Cluster_reference', how='inner',
 gpMerge['Patients per GP FTE'] = gpMerge['Data values_sort_x']/gpMerge['Data values_sort_y']
 
 gpMerge.columns
-mergeSelectedCol = gpMerge[['Cluster_reference','Cluster', 'Data description_x', 'Data values_x', 'Data description_y', 'Data values_y', 'Patients per GP FTE']]
+mergeSelectedCol = gpMerge[['Cluster_reference','Cluster', 'Data description_x', 'Data values_sort_x', 'Data description_y', 'Data values_sort_y', 'Patients per GP FTE']]
 pipeOutputs('general_practice',mergeSelectedCol)
 print('\nGP CLEANED DATA:> \n',mergeSelectedCol)
 
@@ -70,6 +70,7 @@ print('\nHOSPITAL ROUTE:> \n',route_ED_ASI)
 #2 AMBULANCE:>
 #CALLS BY CATEGORY
 data = pd.read_csv('raw/WAST/ambulance-activity-and-performance-measures-july-2025-onwards-v11-en-gbFULL.csv')
+data['Date_parsed'] = pd.to_datetime(data['Date'],format='%B %Y')
 no_of_calls = data[data['Data description']=='Number of calls']
 no_of_calls['Date_parsed'] = pd.to_datetime(no_of_calls['Date'],format='%B %Y')
 no_of_calls = no_of_calls[no_of_calls['Date_parsed'].dt.year == 2026] 
@@ -107,6 +108,14 @@ no_tt_calls['Orange calls_to_ED'] = no_tt_calls['999 conveyance_to_ED'] - (no_tt
 no_tt_calls = no_tt_calls[['Date_parsed', 'Date', 'Data description', 'Data values_sort','999 conveyance_to_ED', 'Purple calls_to_ED', 'Red calls_to_ED','Orange calls_to_ED', 'All Orange calls']]
 
 no_tt_calls = no_tt_calls.sort_values('Date_parsed').reset_index(drop=True)
+rosc = data[(data['Data description'].str.contains('Return')) & data['Date'].str.contains('2026')]
+rosc = rosc.sort_values('Date_parsed')[['Data description','Data values_sort']]
+rosc.index = no_tt_calls.index
+rosc = rosc.rename(columns={
+ 'Data description':'Data description_x',
+ 'Data values_sort':'Data values_sort_x'
+})
+no_tt_calls = pd.concat([no_tt_calls,rosc],axis=1)
 pipeOutputs('/ambulance/calls_to_conveyance', no_tt_calls)
 print('\nCALLS TO CONVEYANCE:> \n',no_tt_calls)
 
@@ -116,14 +125,14 @@ med_n_90th = med_n_90th[med_n_90th['Date'].str.contains('2026', na=False)]
 med_n_90th['Date_parsed'] = pd.to_datetime(med_n_90th['Date'], format="%B %Y") #changing date format
 med_n_90th = med_n_90th.sort_values(['Date_parsed', 'Call category_sort'])
 med_n_90th = med_n_90th[['Date_parsed','Date', 'Data values_sort', 'Data description', 'Call category', 'Local health board','Call category_sort']]
-med_n_90th = med_n_90th[med_n_90th['Call category'].isin(['Purple: Arrest','Red: Emergency'])]
+med_n_90th = med_n_90th[med_n_90th['Call category'].isin(['Purple: Arrest','Red: Emergency','Orange: Now'])]
 med_n_90th = med_n_90th.reset_index(drop=True)
 
 selected_series = med_n_90th['Data values_sort']
 share_over_8_n_20 = []
 for index, row in med_n_90th.iterrows():
     share = share_over(row['Data values_sort'], row['Data description'], selected_series, index)
-    share_over_8_n_20.append(round(share, 2))
+    share_over_8_n_20.append(round(share, 2) if share != None else None)
 
 med_n_90th['Share over 8&20mins (%)'] = share_over_8_n_20
 pipeOutputs('/ambulance/response_time_to_hospital',med_n_90th)
@@ -146,12 +155,14 @@ asi_handover['Handover beyond 15 mins'] = asi_handover['Total number of handover
 asi_handover = asi_handover[['Year','Area','Handover within 15 mins','Total number of handovers','Handover lost hours','Handover beyond 15 mins']]
 
 share_over_60mins = []
+share_over_60exp = []
 
-for month, row in asi_handover.iterrows():
+for index , row in asi_handover.iterrows():
     lognm, ex, s, mu = handover_over_60(row['Total number of handovers'], row['Handover within 15 mins'], row['Handover lost hours'])
     share_over_60mins.append(lognm)
+    share_over_60exp.append(ex)
 
-new_df=pd.DataFrame({'Share_over_60min%':share_over_60mins}, index=asi_handover.index)
+new_df=pd.DataFrame({'Share_over_60min%':share_over_60mins,'Share_over_60minexp%':share_over_60exp}, index=asi_handover.index)
 
 asi_handover = pd.concat([asi_handover,new_df],axis=1)
 pipeOutputs('handover',asi_handover) 
@@ -184,17 +195,25 @@ total_att_m1['Hospital'] = total_att_m1['Hospital'].str[:-8]
 total_att_m1['Date_parsed'] = pd.to_datetime(total_att_m1['Date'], format='%B %Y')
 total_att_m1 = total_att_m1.sort_values(['Date_parsed','Hospital'])
 
-ed_data = pd.read_csv('raw/A&E_facilities/mean-and-median-time-spent-in-emergency-departments-by-area-hours-and-minutes-april-2012-onwards-v11-en-gb.csv')
-ed_data = ed_data[ed_data['Data description_reference'].isin(['Median'])]
+ed_rawdata = pd.read_csv('raw/A&E_facilities/mean-and-median-time-spent-in-emergency-departments-by-area-hours-and-minutes-april-2012-onwards-v11-en-gb.csv')
+ed_data = ed_rawdata[ed_rawdata['Data description_reference'].isin(['Median'])]
 ed_data = ed_data[ed_data['Area'].isin(['Ysbyty Glan Clwyd', 'Wrexham Maelor Hospital', 'Ysbyty Gwynedd'])]
 ed_data = ed_data[ed_data['Date'].str.contains('2026')]
 ed_data = ed_data.rename(columns = {'Area':'Hospital'})
 ed_data = ed_data[['Date','Hospital','Data description','Data values_sort']]
 
 ed_data['Date_parsed'] = pd.to_datetime(ed_data['Date'],format='%B %Y')
-# ed_data[::-1]
 ed_data = ed_data.sort_values(['Date_parsed','Hospital'])
-# ed_data
+# FILTERING FOR THE MEAN ED TIME
+ed_data_m = ed_rawdata[ed_rawdata['Data description_reference'].isin(['Mean'])]
+ed_data_m = ed_data_m[ed_data_m['Area'].isin(['Ysbyty Glan Clwyd', 'Wrexham Maelor Hospital', 'Ysbyty Gwynedd'])]
+ed_data_m = ed_data_m[ed_data_m['Date'].str.contains('2026')]
+ed_data_m = ed_data_m.rename(columns = {'Area':'Hospital_x','Data description':'Data description_x','Data values_sort':'Data values_sort_x'})
+ed_data_m = ed_data_m[['Date','Hospital_x','Data description_x','Data values_sort_x']]
+ed_data_m['Date_parsed'] = pd.to_datetime(ed_data_m['Date'],format='%B %Y')
+ed_data_m = ed_data_m.sort_values(['Date_parsed','Hospital_x'])
+ed_data_m.index = ed_data.index
+ed_data = pd.concat([ed_data,ed_data_m[['Data description_x','Data values_sort_x']]],axis=1)
 
 total_att_m2 = pd.merge(total_att_m1,ed_data,on=['Date','Hospital','Date_parsed'],how='inner', suffixes=('','_s'))
 total_att_m2[['Share beyond 5hrs','Share within 5hrs']] = total_att_m2.apply(lambda row: ed_wait_over5hrs(row['Data values_sort_y'],row['Data values_sort'],row['Data values_sort_s']), axis=1, result_type='expand')
@@ -222,7 +241,7 @@ totl_adm['Total admissions Wales'] = totl_adm['Data values_sort_x'] + totl_adm['
 #TOTAL ATTENDANCE WALES (eg.64,882 in January) / TOTAL ADIMISSION WALES = BCUHB SHARE OF ADMISSION in %
 totl_att.index = totl_adm.index
 totl_adm['Total attendances Wales'] = totl_att['Data values_sort']
-totl_adm['Admission share %'] = ((totl_adm['Total admissions Wales']/ totl_att['Data values_sort']) *100).round()
+totl_adm['Admission share %'] = ((totl_adm['Total admissions Wales']/ totl_att['Data values_sort']) *100)
 # totl_adm
 
 #To get the total attendance for BCUHB, we add up the three major sites FROM #4 ED

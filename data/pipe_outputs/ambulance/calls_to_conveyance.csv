@@ -1,7 +1,7 @@
-Date_parsed,Date,Data description,Data values_sort,999 conveyance_to_ED,Purple calls_to_ED,Red calls_to_ED,Orange calls_to_ED,All Orange calls
-2026-01-01,January 2026,Total number of calls,6558,3105,202,1162,1741,3558
-2026-02-01,February 2026,Total number of calls,5819,2939,167,961,1811,3128
-2026-03-01,March 2026,Total number of calls,6267,3131,164,1084,1883,3415
-2026-04-01,April 2026,Total number of calls,6217,3017,190,1028,1799,3297
-2026-05-01,May 2026,Total number of calls,6561,3267,197,1087,1983,3498
-2026-06-01,June 2026,Total number of calls,6067,3088,216,1094,1778,3204
+Date_parsed,Date,Data description,Data values_sort,999 conveyance_to_ED,Purple calls_to_ED,Red calls_to_ED,Orange calls_to_ED,All Orange calls,Data description_x,Data values_sort_x
+2026-01-01,January 2026,Total number of calls,6558,3105,202,1162,1741,3558,Return of Spontaneous Circulation (ROSC) rate,24.62
+2026-02-01,February 2026,Total number of calls,5819,2939,167,961,1811,3128,Return of Spontaneous Circulation (ROSC) rate,27.45
+2026-03-01,March 2026,Total number of calls,6267,3131,164,1084,1883,3415,Return of Spontaneous Circulation (ROSC) rate,28.57
+2026-04-01,April 2026,Total number of calls,6217,3017,190,1028,1799,3297,Return of Spontaneous Circulation (ROSC) rate,20
+2026-05-01,May 2026,Total number of calls,6561,3267,197,1087,1983,3498,Return of Spontaneous Circulation (ROSC) rate,28.57
+2026-06-01,June 2026,Total number of calls,6067,3088,216,1094,1778,3204,Return of Spontaneous Circulation (ROSC) rate,24.68

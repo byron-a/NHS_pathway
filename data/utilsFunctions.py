@@ -105,7 +105,7 @@ def share_over(time, description,series,index):
         p90 = time # print('90th:>', p90)
     # print('median outside:>',median)
     if median is None or p90 is None:
-        return 0
+        return None
     mu = log(median); #print('mu:', mu)                 # centre of the log times
     sigma = (log(p90) - mu) / Z90;# print('sigma:', sigma)    # spread of the log times
     z = (log(t) - mu) / sigma; #print('z:', z)       # spreads above the median
