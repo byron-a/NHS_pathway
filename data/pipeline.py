@@ -152,19 +152,35 @@ asi_handover = asi_handover[asi_handover['Year'].dt.year == 2026]
 asi_handover = asi_handover.rename(columns = {'ASI 20ii - TIER 1 (Major A&E Units) - Notification to handover within 15 minutes ':'Handover within 15 mins','ASI 20ii - TIER 1 (Major A&E Units) - Total Number of Handovers':'Total number of handovers','ASI 21 - Tier 1 Major A&E Units':'Handover lost hours'})
 asi_handover=asi_handover.copy() #DEFRAGMENTING with copy()
 asi_handover['Handover beyond 15 mins'] = asi_handover['Total number of handovers'] - asi_handover['Handover within 15 mins']
-asi_handover = asi_handover[['Year','Area','Handover within 15 mins','Total number of handovers','Handover lost hours','Handover beyond 15 mins']]
+asi_handover['Share within 15 mins %'] = (asi_handover['Handover within 15 mins']/ asi_handover['Total number of handovers'])*100
+asi_handover = asi_handover[['Year','Area','Total number of handovers','Handover within 15 mins','Share within 15 mins %','Handover lost hours','Handover beyond 15 mins']]
+
 
 share_over_60mins = []
 share_over_60exp = []
+share_over_45mins = []
+share_over_45exp = []
 
 for index , row in asi_handover.iterrows():
-    lognm, ex, s, mu = handover_over_60(row['Total number of handovers'], row['Handover within 15 mins'], row['Handover lost hours'])
+    # first call: no limit given, so it uses 60
+    lognm, ex, s, mu = handover_over_60(row['Total number of handovers'], row['Handover within 15 mins'], row['Handover lost hours'], 60)
     share_over_60mins.append(lognm)
     share_over_60exp.append(ex)
 
-new_df=pd.DataFrame({'Share_over_60min%':share_over_60mins,'Share_over_60minexp%':share_over_60exp}, index=asi_handover.index)
+    # # second call: same row, but over 45 minutes
+    lognm, ex, s, mu = handover_over_60(row['Total number of handovers'], row['Handover within 15 mins'], row['Handover lost hours'], 45)
+    share_over_45mins.append(lognm)
+    share_over_45exp.append(ex)
 
-asi_handover = pd.concat([asi_handover,new_df],axis=1)
+new_df=pd.DataFrame({
+    'Share_over_60min%':share_over_60mins,
+    'Share_over_60min_exp%':share_over_60exp,
+    'Share_over_45min%': share_over_45mins,
+    'Share_over_45min_exp%': share_over_45exp
+    }, index=asi_handover.index)
+
+
+asi_handover = pd.concat([asi_handover,new_df], axis=1) 
 pipeOutputs('handover',asi_handover) 
 print('\nHANDOVER DATA:>\n',asi_handover)
 
@@ -256,7 +272,8 @@ attendance_target = attendance_target.sort_values('Date_parsed')
 totl_adm = totl_adm.sort_values('Date_parsed')
 attendance_target.index = totl_adm.index
 totl_adm['BCUHB total attendance'] = attendance_target['Data values_sort']
-totl_adm['BCUHB admissions'] = (totl_adm['Admission share %']/100) * attendance_target['Data values_sort']
+totl_adm['BCUHB admission share %'] = totl_adm['Admission share %'] * 27.0 / 22.3 #This raises the wales share to board level
+totl_adm['BCUHB admissions'] = ((totl_adm['BCUHB admission share %']/100) * attendance_target['Data values_sort']).round()
 # totl_adm
 # attendance_target
 # total_att_m2.head()
@@ -277,8 +294,20 @@ print('\nED DATA:>\n', total_att_m2)
 pipeOutputs('admissions_data', totl_adm_pro)
 print('\nADMISSIONS DATA:>\n',totl_adm_pro)
 
+#6 BEDS:>
+data = pd.read_csv('raw/Beds/nhs-beds-bcuhb-by-site-specialty-group-and-month-april-2025-to-september-2026.csv')
+beds = data[data['Specialty group'].isin(['Medical Acute', 'Surgical Acute'])]
+beds = beds[beds['Month'].between('2026-01', '2026-06')]
+sites = ['Wrexham Maelor Hospital', 'Ysbyty Glan Clwyd', 'Ysbyty Gwynedd']
+beds = beds[beds['Site'].isin(sites)]
+beds = beds.groupby(['Site', 'Month'], as_index=False)[
+    ['Average daily available beds', 'Average daily occupied beds']].sum()
+beds['Share of occupied beds%'] = (beds['Average daily occupied beds']/beds['Average daily available beds']) * 100
+# beds
+pipeOutputs('Beds_Data',beds)
+print('\nBEDS DATA:>\n',beds)
 
-#6 DISCHARGE:>
+#7 DISCHARGE:>
 data = pd.read_csv('raw/Social_care_councils/delayed-hospital-discharges-total-pathway-of-care-delays-and-total-days-delayed-april-2023-onwards-v11-en-gb.csv',low_memory=False)
 #Filtering
 lhb_data = data[data['Local health board'] == 'Betsi Cadwaladr']
@@ -297,7 +326,7 @@ lhb_patients_days['Mean days delayed'] = lhb_patients_days['Data values_sort_y']
 # lhb_patients_days
 actual_days_mn = {
     'January 2026':31,
-    'Febuary 2026':28,
+    'February 2026':28,
     'March 2026':31,
     'April 2026':30,
     'May 2026':31,
@@ -316,4 +345,4 @@ lhb_patients_days['Patients entering a delay'] = (lhb_patients_days['Data values
 #Patients entering a delay / BCUHB admissions 
 lhb_patients_days['Share of admitted patients delayed %'] = (lhb_patients_days['Patients entering a delay'] / totl_adm_pro['BCUHB admissions']) * 100
 pipeOutputs('discharge_data',lhb_patients_days)
-print('\nDIDCHARGE DATA:>\n',lhb_patients_days)
+print('\nDISCHARGE DATA:>\n',lhb_patients_days)

@@ -5,7 +5,7 @@ from statistics import NormalDist
 
 
 #CALCULTING HANDOVER SHARE OVER 60 MINS USING THE LOGNORMAL MODEL
-def handover_over_60(n_total, n_within_15, lost_hours):
+def handover_over_60(n_total, n_within_15, lost_hours, limit):
     """Return (% over 60 lognormal, % over 60 exponential, sigma, mu)."""
     p15 = n_within_15 / n_total                      # share handed over within 15 min
     over15 = n_total - n_within_15                   # handovers over 15 min
@@ -21,10 +21,10 @@ def handover_over_60(n_total, n_within_15, lost_hours):
     
     sigma = optimize.brentq(lambda s: excess(s) - target, 0.05, 6.0)   # solve for sigma
     mu = np.log(15) - sigma * z
-    lognormal = stats.lognorm(s=sigma, scale=np.exp(mu)).sf(60)       # sf = share ABOVE 60
+    lognormal = stats.lognorm(s=sigma, scale=np.exp(mu)).sf(limit)       # sf = share ABOVE 60
 
     # Exponential tail beyond 15 minutes, with mean m
-    exponential = (1 - p15) * np.exp(-45 / m)
+    exponential = (1 - p15) * np.exp(-(limit-15) / m)
     return 100 * lognormal, 100 * exponential, sigma, mu
 
 #CALCULATING TIME WAIT IN EDs OVER 5 HOURS USING THE PIECEWISE RULE
