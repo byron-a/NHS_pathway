@@ -5,6 +5,7 @@ from statistics import NormalDist
 
 
 #CALCULTING HANDOVER SHARE OVER 60 MINS USING THE LOGNORMAL MODEL
+# row['Total number of handovers'], row['Handover within 15 mins'], row['Handover lost hours'], 60
 def handover_over_60(n_total, n_within_15, lost_hours, limit):
     """Return (% over 60 lognormal, % over 60 exponential, sigma, mu)."""
     p15 = n_within_15 / n_total                      # share handed over within 15 min
@@ -107,7 +108,7 @@ def share_over(time, description,series,index):
     if median is None or p90 is None:
         return None
     mu = log(median); #print('mu:', mu)                 # centre of the log times
-    sigma = (log(p90) - mu) / Z90;# print('sigma:', sigma)    # spread of the log times
+    sigma = (log(p90) - mu) / Z90; # print('sigma:', sigma)    # spread of the log times
     z = (log(t) - mu) / sigma; #print('z:', z)       # spreads above the median
     # print('Q:',NormalDist().cdf(z))
     return 100 * (1 - NormalDist().cdf(z))

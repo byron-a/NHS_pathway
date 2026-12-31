@@ -3,10 +3,11 @@ import pandas as pd
 from pathlib import Path
 from utilsFunctions import handover_over_60, ed_wait_over5hrs, share_over, dead_patient
 
-def pipeOutputs(file, df):
+#Data Extraction function
+def pipeOutputs(file, dataframe):
     output_path = Path(f'pipe_outputs/{file}.csv')
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    return df.to_csv(output_path, index=False)
+    return dataframe.to_csv(output_path, index=False)
 
 #0
 #0 GENERAL PRACTICE
@@ -124,7 +125,7 @@ med_n_90th = data[data['Data description'].isin(['Median ambulance response','90
 med_n_90th = med_n_90th[med_n_90th['Date'].str.contains('2026', na=False)]
 med_n_90th['Date_parsed'] = pd.to_datetime(med_n_90th['Date'], format="%B %Y") #changing date format
 med_n_90th = med_n_90th.sort_values(['Date_parsed', 'Call category_sort'])
-med_n_90th = med_n_90th[['Date_parsed','Date', 'Data values_sort', 'Data description', 'Call category', 'Local health board','Call category_sort']]
+med_n_90th = med_n_90th[['Date_parsed','Date', 'Data description', 'Data values_sort', 'Call category', 'Local health board','Call category_sort']]
 med_n_90th = med_n_90th[med_n_90th['Call category'].isin(['Purple: Arrest','Red: Emergency','Orange: Now'])]
 med_n_90th = med_n_90th.reset_index(drop=True)
 
@@ -181,6 +182,7 @@ new_df=pd.DataFrame({
 
 
 asi_handover = pd.concat([asi_handover,new_df], axis=1) 
+asi_handover['Average mins beyond 15'] = (60*asi_handover['Handover lost hours']) / asi_handover['Handover beyond 15 mins']
 pipeOutputs('handover',asi_handover) 
 print('\nHANDOVER DATA:>\n',asi_handover)
 

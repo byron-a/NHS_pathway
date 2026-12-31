@@ -5,6 +5,7 @@ export default defineConfig({
     server: {
         watch: {
             usePolling: true, // forces Hot Module Replacement
+            ignored:['**/.venv/**', '**/data/raw/**']
         }
     },
 
